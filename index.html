@@ -1,17 +1,129 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Virtual Room with A-Frame</title>
+
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Mobile Controls */
+    #mobile-controls {
+      position: fixed;
+      bottom: 25px;
+      left: 20px;
+      z-index: 999;
+      display: grid;
+      grid-template-columns: 60px 60px 60px;
+      grid-template-rows: 60px 60px 60px;
+      gap: 6px;
+      touch-action: none;
+    }
+
+    .control-btn {
+      width: 60px;
+      height: 60px;
+      border: 2px solid white;
+      border-radius: 15px;
+      background: rgba(55, 85, 75, 0.75);
+      color: white;
+      font-size: 27px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .control-btn:active,
+    .control-btn.pressed {
+      background: rgba(180, 130, 75, 0.95);
+    }
+
+    #up {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    #left {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    #down {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    #right {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    #instructions {
+      position: fixed;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.55);
+      color: white;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    @media (min-width: 768px) {
+      #mobile-controls {
+        opacity: 0.65;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
+  <div id="instructions">
+    Drag to Look Around | Use Arrows to Move
+  </div>
+
+  <!-- Mobile Movement Buttons -->
+  <div id="mobile-controls">
+
+    <button class="control-btn" id="up" data-move="forward">
+      ▲
+    </button>
+
+    <button class="control-btn" id="left" data-move="left">
+      ◀
+    </button>
+
+    <button class="control-btn" id="down" data-move="backward">
+      ▼
+    </button>
+
+    <button class="control-btn" id="right" data-move="right">
+      ▶
+    </button>
+
+  </div>
+
   <a-scene background="color: #D9E8F0">
 
-    <!-- Floor - Original Color -->
+    <!-- Floor -->
     <a-box
       position="0 -0.05 -2"
       width="5"
@@ -20,7 +132,7 @@
       color="#D8C2A8">
     </a-box>
 
-    <!-- Back Wall - Soft Pink -->
+    <!-- Back Wall -->
     <a-box
       position="0 1.5 -4"
       width="5"
@@ -29,7 +141,7 @@
       color="#F3B6C8">
     </a-box>
 
-    <!-- Left Wall - Soft Pink -->
+    <!-- Left Wall -->
     <a-box
       position="-2.5 1.5 -2"
       width="0.1"
@@ -38,7 +150,7 @@
       color="#F3B6C8">
     </a-box>
 
-    <!-- Right Wall - Soft Pink -->
+    <!-- Right Wall -->
     <a-box
       position="2.5 1.5 -2"
       width="0.1"
@@ -47,12 +159,9 @@
       color="#F3B6C8">
     </a-box>
 
-    <!-- Chair - Moved to Required Position -->
-    <a-entity
-      id="chair"
-      position="1 0 -2">
+    <!-- Chair -->
+    <a-entity id="chair" position="1 0 -2">
 
-      <!-- Seat - Sage Green -->
       <a-box
         position="0 0.5 0"
         width="1"
@@ -61,7 +170,6 @@
         color="#8FAF9A">
       </a-box>
 
-      <!-- Backrest - Sage Green -->
       <a-box
         position="0 1 -0.45"
         width="1"
@@ -70,7 +178,6 @@
         color="#8FAF9A">
       </a-box>
 
-      <!-- Legs - Dark Sage Green -->
       <a-box
         position="-0.4 0.25 -0.4"
         width="0.1"
@@ -105,14 +212,88 @@
 
     </a-entity>
 
-    <!-- Camera -->
-    <a-camera
-      position="0 1.6 0"
-      look-controls
-      wasd-controls="acceleration: 18">
-    </a-camera>
+    <!-- Camera Rig -->
+    <a-entity id="camera-rig" mobile-movement>
+
+      <a-camera
+        id="camera"
+        position="0 1.6 0"
+        look-controls="touchEnabled: true; mouseEnabled: true"
+        wasd-controls="enabled: false">
+      </a-camera>
+
+    </a-entity>
 
   </a-scene>
+
+  <script>
+
+    // Mobile Movement Component
+    AFRAME.registerComponent('mobile-movement', {
+
+      tick: function (time, deltaTime) {
+
+        const camera = document.querySelector('#camera');
+        const buttons = document.querySelectorAll('[data-move]');
+
+        if (!camera || !buttons.length) return;
+
+        const speed = 0.003 * deltaTime;
+        const yaw = camera.object3D.rotation.y;
+
+        let forward = 0;
+        let sideways = 0;
+
+        buttons.forEach(button => {
+
+          if (button.dataset.pressed !== 'true') return;
+
+          const direction = button.dataset.move;
+
+          if (direction === 'forward') forward += 1;
+          if (direction === 'backward') forward -= 1;
+          if (direction === 'right') sideways += 1;
+          if (direction === 'left') sideways -= 1;
+
+        });
+
+        const movementX =
+          (Math.sin(yaw) * forward +
+          Math.cos(yaw) * sideways) * speed;
+
+        const movementZ =
+          (-Math.cos(yaw) * forward +
+          Math.sin(yaw) * sideways) * speed;
+
+        this.el.object3D.position.x += movementX;
+        this.el.object3D.position.z += movementZ;
+
+      }
+
+    });
+
+    // Touch Button Controls
+    document.querySelectorAll('[data-move]').forEach(button => {
+
+      button.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        this.dataset.pressed = 'true';
+        this.classList.add('pressed');
+        this.setPointerCapture(e.pointerId);
+      });
+
+      function stopMoving() {
+        button.dataset.pressed = 'false';
+        button.classList.remove('pressed');
+      }
+
+      button.addEventListener('pointerup', stopMoving);
+      button.addEventListener('pointercancel', stopMoving);
+      button.addEventListener('lostpointercapture', stopMoving);
+
+    });
+
+  </script>
 
 </body>
 </html>
