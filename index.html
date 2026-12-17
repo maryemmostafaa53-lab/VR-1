@@ -1,23 +1,13 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Virtual Room with A-Frame</title>
-
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-
   <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-      font-family: Arial, sans-serif;
-    }
-
-    /* Mobile Controls */
+    body { margin: 0; overflow: hidden; font-family: Arial, sans-serif; }
     #mobile-controls {
       position: fixed;
       bottom: 25px;
@@ -29,7 +19,6 @@
       gap: 6px;
       touch-action: none;
     }
-
     .control-btn {
       width: 60px;
       height: 60px;
@@ -45,32 +34,13 @@
       -webkit-user-select: none;
       touch-action: none;
     }
-
-    .control-btn:active,
-    .control-btn.pressed {
+    .control-btn:active, .control-btn.pressed {
       background: rgba(180, 130, 75, 0.95);
     }
-
-    #up {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    #left {
-      grid-column: 1;
-      grid-row: 2;
-    }
-
-    #down {
-      grid-column: 2;
-      grid-row: 2;
-    }
-
-    #right {
-      grid-column: 3;
-      grid-row: 2;
-    }
-
+    #up { grid-column: 2; grid-row: 1; }
+    #left { grid-column: 1; grid-row: 2; }
+    #down { grid-column: 2; grid-row: 2; }
+    #right { grid-column: 3; grid-row: 2; }
     #instructions {
       position: fixed;
       top: 15px;
@@ -85,215 +55,107 @@
       text-align: center;
       pointer-events: none;
     }
-
-    @media (min-width: 768px) {
-      #mobile-controls {
-        opacity: 0.65;
-      }
-    }
   </style>
 </head>
-
 <body>
-
-  <div id="instructions">
-    Drag to Look Around | Use Arrows to Move
-  </div>
-
-  <!-- Mobile Movement Buttons -->
+  <div id="instructions">Drag to Look Around | Use Arrows to Move</div>
   <div id="mobile-controls">
-
-    <button class="control-btn" id="up" data-move="forward">
-      ▲
-    </button>
-
-    <button class="control-btn" id="left" data-move="left">
-      ◀
-    </button>
-
-    <button class="control-btn" id="down" data-move="backward">
-      ▼
-    </button>
-
-    <button class="control-btn" id="right" data-move="right">
-      ▶
-    </button>
-
+    <button class="control-btn" id="up" data-move="forward">▲</button>
+    <button class="control-btn" id="left" data-move="left">◀</button>
+    <button class="control-btn" id="down" data-move="backward">▼</button>
+    <button class="control-btn" id="right" data-move="right">▶</button>
   </div>
-
   <a-scene background="color: #D9E8F0">
-
     <!-- Floor -->
-    <a-box
-      position="0 -0.05 -2"
-      width="5"
-      height="0.1"
-      depth="4"
-      color="#D8C2A8">
-    </a-box>
-
-    <!-- Back Wall -->
-    <a-box
-      position="0 1.5 -4"
-      width="5"
-      height="3"
-      depth="0.1"
-      color="#F3B6C8">
-    </a-box>
-
-    <!-- Left Wall -->
-    <a-box
-      position="-2.5 1.5 -2"
-      width="0.1"
-      height="3"
-      depth="4"
-      color="#F3B6C8">
-    </a-box>
-
-    <!-- Right Wall -->
-    <a-box
-      position="2.5 1.5 -2"
-      width="0.1"
-      height="3"
-      depth="4"
-      color="#F3B6C8">
-    </a-box>
-
+    <a-box position="0 -0.05 -2" width="5" height="0.1" depth="4" color="#D8C2A8"></a-box>
+    <!-- Walls -->
+    <a-box position="0 1.5 -4" width="5" height="3" depth="0.1" color="#F3B6C8"></a-box>
+    <a-box position="-2.5 1.5 -2" width="0.1" height="3" depth="4" color="#F3B6C8"></a-box>
+    <a-box position="2.5 1.5 -2" width="0.1" height="3" depth="4" color="#F3B6C8"></a-box>
+    <!-- Round Rug -->
+    <a-cylinder position="1 0.015 -2" radius="1.05" height="0.025" color="#BDAF9D" segments="64"></a-cylinder>
+    <a-cylinder position="1 0.03 -2" radius="0.98" height="0.008" color="#D8C9B6" segments="64"></a-cylinder>
     <!-- Chair -->
     <a-entity id="chair" position="1 0 -2">
-
-      <a-box
-        position="0 0.5 0"
-        width="1"
-        height="0.1"
-        depth="1"
-        color="#8FAF9A">
-      </a-box>
-
-      <a-box
-        position="0 1 -0.45"
-        width="1"
-        height="1"
-        depth="0.1"
-        color="#8FAF9A">
-      </a-box>
-
-      <a-box
-        position="-0.4 0.25 -0.4"
-        width="0.1"
-        height="0.5"
-        depth="0.1"
-        color="#718C7A">
-      </a-box>
-
-      <a-box
-        position="0.4 0.25 -0.4"
-        width="0.1"
-        height="0.5"
-        depth="0.1"
-        color="#718C7A">
-      </a-box>
-
-      <a-box
-        position="-0.4 0.25 0.4"
-        width="0.1"
-        height="0.5"
-        depth="0.1"
-        color="#718C7A">
-      </a-box>
-
-      <a-box
-        position="0.4 0.25 0.4"
-        width="0.1"
-        height="0.5"
-        depth="0.1"
-        color="#718C7A">
-      </a-box>
-
+      <a-box position="0 0.5 0" width="1" height="0.1" depth="1" color="#8FAF9A"></a-box>
+      <a-box position="0 1 -0.45" width="1" height="1" depth="0.1" color="#8FAF9A"></a-box>
+      <a-box position="-0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#718C7A"></a-box>
+      <a-box position="0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#718C7A"></a-box>
+      <a-box position="-0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#718C7A"></a-box>
+      <a-box position="0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#718C7A"></a-box>
     </a-entity>
-
-    <!-- Camera Rig -->
+    <!-- Side Table -->
+    <a-entity id="side-table" position="0.05 0 -2">
+      <a-box position="0 0.62 0" width="0.65" height="0.07" depth="0.65" color="#9B7656"></a-box>
+      <a-box position="-0.25 0.31 -0.25" width="0.06" height="0.62" depth="0.06" color="#76543B"></a-box>
+      <a-box position="0.25 0.31 -0.25" width="0.06" height="0.62" depth="0.06" color="#76543B"></a-box>
+      <a-box position="-0.25 0.31 0.25" width="0.06" height="0.62" depth="0.06" color="#76543B"></a-box>
+      <a-box position="0.25 0.31 0.25" width="0.06" height="0.62" depth="0.06" color="#76543B"></a-box>
+      <!-- Coffee Cup -->
+      <a-cylinder position="0 0.75 0" radius="0.105" height="0.16" color="#F4EBDD" segments="32"></a-cylinder>
+      <a-cylinder position="0 0.835 0" radius="0.085" height="0.008" color="#5A3828" segments="32"></a-cylinder>
+      <a-torus position="0.105 0.76 0" radius="0.055" radius-tubular="0.012" color="#F4EBDD" rotation="0 90 0"></a-torus>
+      <a-cylinder position="0 0.846 0" radius="0.09" height="0.008" color="#D6C6AE" segments="32"></a-cylinder>
+    </a-entity>
+    <!-- Floor Lamp -->
+    <a-entity id="floor-lamp" position="1.95 0 -2.6">
+      <a-cylinder position="0 0.035 0" radius="0.22" height="0.07" color="#765C48"></a-cylinder>
+      <a-cylinder position="0 0.78 0" radius="0.035" height="1.45" color="#9B795B"></a-cylinder>
+      <a-cylinder position="0 1.52 0" radius="0.28" height="0.38" color="#E8D8BD" segments="32"></a-cylinder>
+      <a-sphere position="0 1.32 0" radius="0.09" color="#FFF0C4" material="emissive: #FFF0C4; emissiveIntensity: 0.5"></a-sphere>
+    </a-entity>
+    <!-- Wall Art Frame -->
+    <a-entity id="wall-art" position="-0.85 2.05 -3.89">
+      <a-box position="0 0 0" width="1.1" height="0.85" depth="0.07" color="#76543B"></a-box>
+      <a-plane position="0 0 0.041" width="0.96" height="0.71" color="#F0E4D2"></a-plane>
+      <a-circle position="0 0.09 0.05" radius="0.19" color="#8FAF9A"></a-circle>
+      <a-circle position="0.17 -0.12 0.052" radius="0.13" color="#D8A77D"></a-circle>
+      <a-box position="-0.22 -0.19 0.053" width="0.18" height="0.28" color="#A58A6D"></a-box>
+    </a-entity>
+    <!-- Camera -->
     <a-entity id="camera-rig" mobile-movement>
-
-      <a-camera
-        id="camera"
-        position="0 1.6 0"
-        look-controls="touchEnabled: true; mouseEnabled: true"
-        wasd-controls="enabled: false">
-      </a-camera>
-
+      <a-camera id="camera" position="0 1.6 0" look-controls="touchEnabled: true; mouseEnabled: true" wasd-controls="enabled: false"></a-camera>
     </a-entity>
-
   </a-scene>
-
   <script>
-
-    // Mobile Movement Component
     AFRAME.registerComponent('mobile-movement', {
-
       tick: function (time, deltaTime) {
-
         const camera = document.querySelector('#camera');
         const buttons = document.querySelectorAll('[data-move]');
-
         if (!camera || !buttons.length) return;
-
         const speed = 0.003 * deltaTime;
         const yaw = camera.object3D.rotation.y;
-
         let forward = 0;
         let sideways = 0;
-
         buttons.forEach(button => {
-
           if (button.dataset.pressed !== 'true') return;
-
           const direction = button.dataset.move;
-
           if (direction === 'forward') forward += 1;
           if (direction === 'backward') forward -= 1;
           if (direction === 'right') sideways += 1;
           if (direction === 'left') sideways -= 1;
-
         });
-
-        const movementX =
-          (Math.sin(yaw) * forward +
-          Math.cos(yaw) * sideways) * speed;
-
-        const movementZ =
-          (-Math.cos(yaw) * forward +
-          Math.sin(yaw) * sideways) * speed;
-
+        const movementX = (Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * speed;
+        const movementZ = (-Math.cos(yaw) * forward + Math.sin(yaw) * sideways) * speed;
         this.el.object3D.position.x += movementX;
         this.el.object3D.position.z += movementZ;
-
       }
-
     });
-
-    // Touch Button Controls
     document.querySelectorAll('[data-move]').forEach(button => {
-
       button.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         this.dataset.pressed = 'true';
         this.classList.add('pressed');
         this.setPointerCapture(e.pointerId);
       });
-
       function stopMoving() {
         button.dataset.pressed = 'false';
         button.classList.remove('pressed');
       }
-
       button.addEventListener('pointerup', stopMoving);
       button.addEventListener('pointercancel', stopMoving);
       button.addEventListener('lostpointercapture', stopMoving);
-
     });
-
   </script>
-
 </body>
 </html>
